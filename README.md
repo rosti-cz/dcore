@@ -37,10 +37,9 @@ initramfs, boot arguments and composefs root digest are not signed as a sealed
 UKI; Secure Boot compatibility does not provide complete root filesystem
 attestation.
 
-The kernel and OpenZFS packages come from Debian stable-backports; the rest of
-the Debian system uses stable packages and its security updates. The offline
-installer ISO also uses the backports kernel for hardware support. ZFS modules
-are compiled and signed for the image kernel during the build. Backports security
+The dcore image and offline installer ISO use Debian's default stable kernel.
+The image uses OpenZFS packages from Debian stable-backports. ZFS modules are
+compiled and signed for the image kernel during the build. Backports security
 fixes are supplied by package maintainers on a
 [best-effort basis](https://backports.debian.org/FAQ/).
 

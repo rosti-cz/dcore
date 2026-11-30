@@ -14,7 +14,15 @@ sed -i 's/^Components: main$/Components: main contrib non-free-firmware/' /etc/a
 # the prerequisite CA certificates, curl and GnuPG are installed normally.
 sed '/^mapfile -t kernels /,$d' /source/scripts/install-system.sh |
     sed '/^apt-get install -y --no-install-recommends \\$/s/ install / --simulate install /' > /tmp/package-selection.sh
-bash /tmp/package-selection.sh
+bash /tmp/package-selection.sh | tee /tmp/package-selection.log
+kernel_arch=$(dpkg --print-architecture)
+for package in "linux-image-$kernel_arch" "linux-headers-$kernel_arch"; do
+    version=$(awk -v package="$package" '$1 == "Inst" && $2 == package { sub(/^\(/, "", $3); print $3 }' /tmp/package-selection.log)
+    if [[ -z $version || $version == *~bpo* ]]; then
+        echo "Expected a stable version of $package, got '${version:-none}'." >&2
+        exit 1
+    fi
+done
 # Also install the real userspace stack in this initially ZFS-free container.
 apt-get install -y --no-install-recommends systemd udev "zfsutils-linux/${DEBIAN_RELEASE}-backports" "zfs-zed/${DEBIAN_RELEASE}-backports"
 version=$(dpkg-query -W -f='${Version}' zfsutils-linux)

@@ -32,7 +32,7 @@ case "$(dpkg --print-architecture)" in
     arm64) kernel_arch=arm64 ;;
     *) echo "Only amd64 and arm64 are supported" >&2; exit 1 ;;
 esac
-# Opt in only the kernel and matching OpenZFS stack; other packages stay stable.
+# Enable backports for OpenZFS while using Debian's default kernel.
 cat > /etc/apt/sources.list.d/debian-backports.sources <<EOF
 Types: deb
 URIs: https://deb.debian.org/debian
@@ -50,7 +50,7 @@ EOF
 apt-get update
 apt-get install -y --no-install-recommends \
     just tpm2-tools cryptsetup systemd-cryptsetup build-essential procps file distrobox uidmap slirp4netns fuse-overlayfs passt libpam-systemd dbus-user-session openvswitch-switch openvswitch-common btrfs-progs cloud-guest-utils gdisk python3 bubblewrap dosfstools e2fsprogs fdisk parted firmware-linux-free \
-    "linux-image-${kernel_arch}/${DEBIAN_RELEASE}-backports" "linux-headers-${kernel_arch}/${DEBIAN_RELEASE}-backports" \
+    "linux-image-${kernel_arch}" "linux-headers-${kernel_arch}" \
     "systemd-boot-efi-${kernel_arch}-signed" shim-signed mokutil sbsigntool openssl \
     iproute2 libnss-resolve libnss-myhostname openssh-server skopeo wireguard \
     systemd systemd-sysv systemd-boot systemd-boot-efi systemd-resolved \
