@@ -54,9 +54,9 @@ def picker(command, query=None):
     finally:
         os.close(fd)
 try:
-    assert b'System locale set to cs_CZ.UTF-8' in picker('switch-locale', "'cs_CZ.UTF-8$")
+    assert b'System locale set to cs_CZ.utf8' in picker('switch-locale', "'cs_CZ.utf8$")
     config = Path('/etc/locale.conf').read_bytes()
-    assert b'LANG=cs_CZ.UTF-8' in config, config
+    assert b'LANG=cs_CZ.utf8' in config, config
     assert b'Cancelled; no changes made' in picker('switch-locale')
     assert Path('/etc/locale.conf').read_bytes() == config
     assert b'System timezone set to Europe/Prague' in picker('set-timezone', "'Europe/Prague$")
@@ -64,6 +64,6 @@ try:
     assert target.endswith('/Europe/Prague'), target
     assert b'Cancelled; no changes made' in picker('set-timezone')
     assert os.readlink('/etc/localtime') == target
-    print('Real fzf selection and Esc cancellation passed as core; localed and timedated applied persistent settings through sudo.')
+    print('Real fzf selection and Esc cancellation passed as core; update-locale and timedated applied persistent settings through sudo.')
 finally:
     for process in daemons: process.terminate()
