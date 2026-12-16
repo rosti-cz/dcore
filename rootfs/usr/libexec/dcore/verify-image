@@ -22,7 +22,13 @@ systemd-analyze verify --man=no /usr/lib/systemd/system/dcore-update-check.servi
 test -x /usr/libexec/dcore/guarded-update
 test -x /usr/libexec/dcore/update-health
 [[ $(systemctl --root=/ is-enabled dcore-update-check.timer) == enabled ]]
-ostree --version | grep -q composefs
+test -s /usr/lib/composefs/setup-root-conf.toml
+test ! -e /usr/lib/ostree/prepare-root.conf
+test ! -e /etc/ostree/prepare-root.conf
+if command -v ostree >/dev/null; then
+    echo 'Unexpected OSTree CLI in native composefs image' >&2
+    exit 1
+fi
 systemd-analyze verify --man=no /usr/lib/systemd/system/dcore-update.service /usr/lib/systemd/system/dcore-update.timer /usr/lib/systemd/system/dcore-grow-root.service /usr/lib/systemd/system/dcore-homebrew.service /usr/lib/systemd/system/dcore-network-bootstrap.service
 mapfile -t kernels < <(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '%f\n')
 [[ ${#kernels[@]} == 1 ]]
@@ -32,13 +38,17 @@ test -s "/usr/lib/modules/${kernel}/initramfs.img"
 modinfo -k "$kernel" zfs > /dev/null
 initramfs="/usr/lib/modules/${kernel}/initramfs.img"
 modules=$(lsinitrd -m "$initramfs")
-for module in bootc ostree zfs crypt systemd-cryptsetup tpm2-tss dcore-grow-root; do
+for module in bootc zfs crypt systemd-cryptsetup tpm2-tss dcore-grow-root; do
     grep -qx "$module" <<< "$modules"
 done
 grow_hook=$(lsinitrd -f usr/lib/systemd/system/dcore-grow-luks-root.service "$initramfs")
 grep -q -- '--initrd-luks-root dcore-root' <<< "$grow_hook"
-root_config=$(lsinitrd -f usr/lib/ostree/prepare-root.conf "$initramfs")
-grep -q 'enabled = yes' <<< "$root_config"
+if grep -qx ostree <<< "$modules"; then
+    echo 'Unexpected OSTree dracut module' >&2
+    exit 1
+fi
+lsinitrd -f usr/lib/composefs/setup-root-conf.toml "$initramfs" |
+    cmp - /usr/lib/composefs/setup-root-conf.toml
 for unit in systemd-timesyncd.service fstrim.timer dcore-grow-root.service dcore-homebrew.service dcore-network-bootstrap.service dcore-hostid.service; do
     [[ $(systemctl --root=/ is-enabled "$unit") == enabled ]]
 done

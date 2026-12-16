@@ -6,17 +6,17 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN sed -i 's/^Components: main$/Components: main contrib non-free-firmware/' /etc/apt/sources.list.d/debian.sources
 
 FROM base AS builder
-ARG BOOTC_REF=v1.17.1
+ARG BOOTC_REF=v1.17.6
 ENV CARGO_HOME=/opt/cargo RUSTUP_HOME=/opt/rustup CARGO_BUILD_JOBS=2 \
     CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_NET_GIT_FETCH_WITH_CLI=true
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates git curl make build-essential go-md2man pkgconf \
-    dracut libostree-dev ostree libssl-dev libselinux1-dev libclang-dev \
+    dracut libostree-dev libssl-dev libselinux1-dev libclang-dev \
     libzstd-dev liblzma-dev libbz2-dev zlib1g-dev libpcre2-dev libfuse3-dev && \
     curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs -o /tmp/rustup.sh && \
     sh /tmp/rustup.sh --profile minimal -y && rm /tmp/rustup.sh
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    meson ninja-build autoconf automake libtool bison flex libcap-dev libsystemd-dev
+    autoconf automake libtool bison flex libcap-dev libsystemd-dev
 RUN --mount=type=bind,source=shared/build-ostree.sh,target=/build-ostree.sh /build-ostree.sh
 WORKDIR /home/build
 RUN --mount=type=bind,source=shared/build.sh,target=/build-bootc.sh \
@@ -29,7 +29,7 @@ COPY logo.png /logo.png
 RUN chafa --format symbols --colors 16/8 --symbols block --size 36x12 \
     --animate off /logo.png > /logo.ansi
 
-FROM docker.io/library/golang:1.26.9-trixie AS installer-builder
+FROM docker.io/library/golang:1.26.12-trixie AS installer-builder
 ARG IMAGE_REVISION=local
 WORKDIR /build
 COPY installer/go.mod installer/go.sum ./
@@ -43,7 +43,7 @@ ARG INCUS_CHANNEL=stable
 ARG IMAGE_SOURCE=https://github.com/rosti-cz/dcore
 ARG IMAGE_REVISION=local
 ARG SECUREBOOT_REQUIRED=1
-LABEL containers.bootc="1" ostree.bootable="1" \
+LABEL containers.bootc="1" \
     org.opencontainers.image.title="dcore Debian bootc" \
     org.opencontainers.image.source="${IMAGE_SOURCE}" \
     org.opencontainers.image.revision="${IMAGE_REVISION}"

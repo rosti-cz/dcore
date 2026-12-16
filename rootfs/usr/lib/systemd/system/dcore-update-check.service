@@ -1,6 +1,5 @@
 [Unit]
 Description=Check a guarded OS update and attempt at most one rollback
-ConditionPathExists=|/run/ostree-booted
 ConditionKernelCommandLine=|composefs
 ConditionKernelCommandLine=|composefs.digest
 After=multi-user.target

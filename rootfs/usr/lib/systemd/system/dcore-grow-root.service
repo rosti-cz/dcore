@@ -5,7 +5,6 @@ After=local-fs.target
 Before=multi-user.target
 ConditionVirtualization=!container
 ConditionPathIsMountPoint=/sysroot
-ConditionPathExists=|/run/ostree-booted
 ConditionKernelCommandLine=|composefs
 ConditionKernelCommandLine=|composefs.digest
 

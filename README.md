@@ -89,7 +89,7 @@ Release downloads are checked against upstream SHA-256 checksums.
 - Package management: Homebrew, owned by the `core` user in persistent storage.
 - Switching: Debian Open vSwitch (`openvswitch-switch`,
   `openvswitch-common`).
-- System: bootc, OSTree, sudo, OpenSSH server, systemd-networkd, systemd-resolved,
+- System: bootc, native composefs, sudo, OpenSSH server, systemd-networkd, systemd-resolved,
   systemd-timesyncd (enabled), fstrim timer (enabled).
 - Performance diagnostics: sysstat (`iostat`, `mpstat`, `pidstat`, `sar`).
 - Hardware management: IPMI diagnostics and BMC control (`ipmitool`),
@@ -433,7 +433,7 @@ Local build (Podman/Buildah recommended, no cache to refresh latest releases):
 ```sh
 sudo podman build --pull=always --no-cache --squash --format=oci \
   --build-arg DEBIAN_RELEASE=trixie \
-  --build-arg BOOTC_REF=v1.17.1 \
+  --build-arg BOOTC_REF=v1.17.6 \
   --build-arg SECUREBOOT_REQUIRED=0 \
   -t dcore:trixie -f Containerfile .
 sudo podman run --rm dcore:trixie /usr/libexec/dcore/verify-image
@@ -448,12 +448,15 @@ secret mount. An authorized signed local build replaces
 `secureboot/dcore.crt`. Never pass private keys as build arguments or copy them
 into the build context. Pull-request builds never receive the production key.
 
-bootc is pinned to v1.17.1. Trixie's libostree 2025.2 lacks composefs support
-and is too old for current bootc. `shared/build-ostree.sh` builds pinned
-OSTree 2026.4 and composefs 1.0.8 from checksum-verified upstream release
-archives on Trixie, then installs them over the Debian boot-stack binaries.
-Their versions and archive checksums should be updated together deliberately.
-The image checks that its OSTree binary actually has composefs support.
+bootc v1.17.6 uses native composefs with systemd-boot. The image ships
+`/usr/lib/composefs/setup-root-conf.toml` with bootc's default mount settings.
+The bootc dracut module copies it into the initramfs. Image verification checks
+that both copies match and that the OSTree CLI and dracut module are absent.
+
+bootc still links against libostree >= 2025.3. Trixie ships 2025.2, so
+`shared/build-ostree.sh` builds libostree 2026.7 from a checksum-verified
+release archive and copies only the shared library into the runtime image
+along with its license and version. Native composefs support comes from bootc.
 ZFS and all requested distro tools remain Debian packages.
 
 This creates a bootable OCI image. Use a bootc-compatible
@@ -747,8 +750,8 @@ The remaining `root` device has `type=none` to mask the profile's inherited root
 disk; it consumes no storage. Deleting the final VM also deletes its OS disk.
 Exit the serial console with Ctrl+A, Q.
 
-The explicit native composefs backend is required: bootc v1.17.1 supports
-systemd-boot with that backend, while this image does not include GRUB/bootupd.
+The installers explicitly select native composefs and systemd-boot, matching
+the image defaults. The image does not include GRUB or bootupd.
 The image's install configuration disables GPT-auto root discovery so bootc
 writes an explicit root filesystem UUID into boot parameters. This avoids the
 [upstream GPT-auto initrd mount issue](https://github.com/bootc-dev/bootc/issues/2184)
@@ -780,7 +783,7 @@ incus delete dcore-test
 
 See the official [Incus VM creation instructions](https://linuxcontainers.org/incus/docs/main/howto/instances_create/),
 [block-volume devices](https://linuxcontainers.org/incus/docs/main/reference/devices_disk/),
-and [bootc bootloader support](https://github.com/bootc-dev/bootc/blob/v1.17.1/docs/src/bootc-bootloaders.7.md).
+and [bootc bootloader support](https://github.com/bootc-dev/bootc/blob/v1.17.6/docs/src/bootc-bootloaders.7.md).
 
 ## GitHub release images
 
