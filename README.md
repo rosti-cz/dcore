@@ -84,7 +84,8 @@ Release downloads are checked against upstream SHA-256 checksums.
   SSH keys for root and core.
 - Shell and terminal: fish (root/core default), fastfetch, htop, vim, tmux, iotop, ncdu, duf.
 - Networking and APIs: nmap, wget, curl, HTTPie (`http`/`https`),
-  iputils-tracepath (`tracepath`), tcpdump, rsync, rclone, WireGuard and Tailscale.
+  iputils-tracepath (`tracepath`), tcpdump, nftables (`nft`), rsync, rclone,
+  WireGuard and Tailscale. The nftables service is disabled by default.
 - Development and files: git, jq, unzip, bat (`batcat`), ripgrep (`rg`),
   bzip2, zstd, build-essential.
 - Containers: Incus (Zabbly stable), Incus guest-agent integration (Debian), Docker (`docker.io` and `docker-cli`),

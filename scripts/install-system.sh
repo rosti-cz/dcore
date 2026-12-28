@@ -69,7 +69,7 @@ apt-get install -y --no-install-recommends \
     just tpm2-tools cryptsetup systemd-cryptsetup build-essential procps file distrobox uidmap slirp4netns fuse-overlayfs passt libpam-systemd dbus-user-session openvswitch-switch openvswitch-common btrfs-progs cloud-guest-utils gdisk python3 bubblewrap dosfstools e2fsprogs fdisk parted firmware-linux-free \
     "linux-image-${kernel_arch}" "linux-headers-${kernel_arch}" \
     "systemd-boot-efi-${kernel_arch}-signed" shim-signed mokutil sbsigntool openssl \
-    iproute2 libnss-resolve libnss-myhostname openssh-server skopeo wireguard tailscale \
+    iproute2 nftables libnss-resolve libnss-myhostname openssh-server skopeo wireguard tailscale \
     systemd systemd-sysv systemd-boot systemd-boot-efi systemd-resolved \
     systemd-timesyncd smartmontools ipmitool nvme-cli sysstat tcpdump lm-sensors xfsprogs libarchive13t64 libglib2.0-0t64 libgpgme11t64 dracut kmod podman sudo \
     "zfs-dkms/${DEBIAN_RELEASE}-backports" "zfsutils-linux/${DEBIAN_RELEASE}-backports" \
