@@ -386,7 +386,8 @@ The [GitHub repository](https://github.com/rosti-cz/dcore) automatically builds
 and publishes OCI images from the `main` branch every day at 02:23 UTC. Builds
 also run on pushes to `main`, on pull requests, and on manual dispatch.
 GitHub releases distribute disk images and the offline installer; daily OCI builds do not
-require a release. Image tags under `ghcr.io/rosti-cz/dcore` have two variants:
+require a release. Both `ghcr.io/rosti-cz/dcore` and
+`harbor.rosti.cz/rosti-public/dcore` publish the following tags:
 
 | Regular tag | Experimental chunked tag | Tracks |
 | --- | --- | --- |
@@ -436,7 +437,9 @@ selected by `stable_release`; `latest` is an alias for that same default stable
 Debian build. None of these tags imply that dcore is production-ready.
 
 The repository's `GITHUB_TOKEN` needs package write access (already requested by
-the workflow). Set the GHCR package to public if hosts should pull anonymously;
+the workflow). Harbor publishing uses the GitHub Actions secrets
+`HARBOR_USERNAME` and `HARBOR_PASSWORD` for a robot with pull and push access
+to `rosti-public`. Set the GHCR package to public if hosts should pull anonymously;
 otherwise configure registry credentials on each host. No publishing is done
 for pull requests or manual builds on other branches. CI currently builds amd64;
 the Containerfile also supports native arm64 builders.

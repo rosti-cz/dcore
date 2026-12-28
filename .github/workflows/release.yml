@@ -103,6 +103,11 @@ jobs:
           sudo podman push --digestfile "$RUNNER_TEMP/dcore-release-digest" "$VERSIONED_IMAGE"
           DIGEST=$(sudo cat "$RUNNER_TEMP/dcore-release-digest")
           echo "SOURCE_IMAGE=$IMAGE@$DIGEST" >> "$GITHUB_ENV"
+      - name: Publish to Harbor
+        env:
+          HARBOR_USERNAME: ${{ secrets.HARBOR_USERNAME }}
+          HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
+        run: scripts/push-harbor.sh "$VERSIONED_IMAGE"
       - name: Build raw, QEMU and Incus artifacts
         run: |
           sudo scripts/build-disk-images.sh "$SOURCE_IMAGE" "$IMAGE:$DEBIAN_RELEASE" \
@@ -232,3 +237,8 @@ jobs:
           printf '%s' "$REGISTRY_TOKEN" | sudo podman login ghcr.io --username "$REGISTRY_USER" --password-stdin
           trap 'sudo podman logout ghcr.io' EXIT
           sudo podman push "$VERSIONED_IMAGE-chunked"
+      - name: Publish to Harbor
+        env:
+          HARBOR_USERNAME: ${{ secrets.HARBOR_USERNAME }}
+          HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
+        run: scripts/push-harbor.sh "$VERSIONED_IMAGE-chunked"

@@ -177,6 +177,12 @@ jobs:
               sudo podman push "$IMAGE:$tag"
             done
           fi
+      - name: Publish to Harbor
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          HARBOR_USERNAME: ${{ secrets.HARBOR_USERNAME }}
+          HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
+        run: scripts/push-harbor.sh "$IMAGE:$DEBIAN_RELEASE"
       - name: Verify experimental chunking on unpublished builds
         if: github.event_name == 'pull_request' || github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
         run: sudo scripts/build-chunked-image.sh "$IMAGE:$DEBIAN_RELEASE" "$IMAGE:$DEBIAN_RELEASE-chunked"
@@ -226,3 +232,8 @@ jobs:
               sudo podman push "$IMAGE:$tag"
             done
           fi
+      - name: Publish to Harbor
+        env:
+          HARBOR_USERNAME: ${{ secrets.HARBOR_USERNAME }}
+          HARBOR_PASSWORD: ${{ secrets.HARBOR_PASSWORD }}
+        run: scripts/push-harbor.sh "$IMAGE:$DEBIAN_RELEASE-chunked" -chunked
