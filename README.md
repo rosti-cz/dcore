@@ -15,6 +15,8 @@ with updates delivered through rebuilt system images and bootc upgrades.
 Another goal is seamless integration of the latest stable Incus into the
 immutable system image. Incus comes from Zabbly's stable repository and is
 updated alongside the operating system through image builds and upgrades.
+Tailscale is included from its official stable repository and updated through
+the same image builds.
 
 The image-based operating model is inspired by Universal Blue's
 [uCore](https://github.com/ublue-os/ucore). The build implementation starts from
@@ -71,6 +73,7 @@ Release downloads are checked against upstream SHA-256 checksums.
 - Persistent Homebrew owned by core, with command paths for every user,
   including root, and Distrobox for development containers.
 - Open vSwitch, ready for administrator configuration.
+- Tailscale VPN, ready for administrator enrollment.
 - `djust` administration commands for installation, upgrades, Incus, SSH keys and LUKS2/TPM management.
 - Weekly automatic image updates and reboot, disabled until enabled by the user.
 - Time synchronization and scheduled filesystem trimming enabled by default.
@@ -81,7 +84,7 @@ Release downloads are checked against upstream SHA-256 checksums.
   SSH keys for root and core.
 - Shell and terminal: fish (root/core default), fastfetch, htop, vim, tmux, iotop, ncdu, duf.
 - Networking and APIs: nmap, wget, curl, HTTPie (`http`/`https`),
-  iputils-tracepath (`tracepath`), tcpdump, rsync, rclone.
+  iputils-tracepath (`tracepath`), tcpdump, rsync, rclone, WireGuard and Tailscale.
 - Development and files: git, jq, unzip, bat (`batcat`), ripgrep (`rg`),
   bzip2, zstd, build-essential.
 - Containers: Incus (Zabbly stable), Incus guest-agent integration (Debian), Docker (`docker.io` and `docker-cli`),
@@ -361,6 +364,21 @@ sudo systemctl enable --now openvswitch-switch.service
 sudo ovs-vsctl show
 ```
 
+## Tailscale
+
+Tailscale comes from the [official stable repository](https://pkgs.tailscale.com/stable/).
+The daemon is disabled by default. To join your tailnet, run:
+
+```bash
+sudo systemctl enable --now tailscaled.service
+sudo tailscale up
+tailscale status
+```
+
+Follow the authentication link printed by `tailscale up`. The service keeps its
+identity and configuration in `/var/lib/tailscale`, which persists across
+reboots and bootc upgrades. Tailscale itself is updated with the system image.
+
 ## Build and publish
 
 The [GitHub repository](https://github.com/rosti-cz/dcore) automatically builds
@@ -425,7 +443,7 @@ the Containerfile also supports native arm64 builders.
 `build-config.json` selects `releases`, `stable_release`, `bootc_ref`, and
 `incus_channel`. Add a future codename to `releases` to build it alongside Trixie;
 only `stable_release` receives `stable` and `latest`. Change `stable_release`
-when ready to promote the new release. Zabbly must support that codename first,
+when ready to promote the new release. Zabbly and Tailscale must support that codename first,
 and Debian package names and kernel/ZFS compatibility need validation.
 
 Local build (Podman/Buildah recommended, no cache to refresh latest releases):

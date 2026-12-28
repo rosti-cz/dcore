@@ -112,3 +112,5 @@ printf '[Unit]\nAfter=systemd-tmpfiles-setup.service\n' > /usr/lib/systemd/syste
 
 # Incus server activation is opt-in; the independently configured guest agent remains available.
 systemctl --root=/ disable incus.service incus.socket incus-startup.service incus-lxcfs.service
+# Tailscale is available for explicit enrollment in a tailnet.
+systemctl --root=/ disable tailscaled.service

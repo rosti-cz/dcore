@@ -14,3 +14,4 @@ disable incus.service
 disable incus.socket
 disable incus-startup.service
 disable incus-lxcfs.service
+disable tailscaled.service

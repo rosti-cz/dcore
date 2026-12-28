@@ -27,6 +27,23 @@ Package: incus incus-* libincus*
 Pin: origin pkgs.zabbly.com
 Pin-Priority: 1001
 EOF
+# Install Tailscale from its official stable repository.
+curl --proto '=https' --tlsv1.2 -fsSL "https://pkgs.tailscale.com/stable/debian/${DEBIAN_RELEASE}.noarmor.gpg" -o /etc/apt/keyrings/tailscale.gpg
+fingerprint=$(gpg --batch --show-keys --with-colons /etc/apt/keyrings/tailscale.gpg | awk -F: '$1 == "fpr" {print $10; exit}')
+[[ "$fingerprint" == 2596A99EAAB33821893C0A79458CA832957F5868 ]]
+cat > /etc/apt/sources.list.d/tailscale.sources <<EOF
+Types: deb
+URIs: https://pkgs.tailscale.com/stable/debian
+Suites: ${DEBIAN_RELEASE}
+Components: main
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/tailscale.gpg
+EOF
+cat > /etc/apt/preferences.d/tailscale <<'EOF'
+Package: tailscale
+Pin: origin pkgs.tailscale.com
+Pin-Priority: 1001
+EOF
 case "$(dpkg --print-architecture)" in
     amd64) kernel_arch=amd64 ;;
     arm64) kernel_arch=arm64 ;;
@@ -52,7 +69,7 @@ apt-get install -y --no-install-recommends \
     just tpm2-tools cryptsetup systemd-cryptsetup build-essential procps file distrobox uidmap slirp4netns fuse-overlayfs passt libpam-systemd dbus-user-session openvswitch-switch openvswitch-common btrfs-progs cloud-guest-utils gdisk python3 bubblewrap dosfstools e2fsprogs fdisk parted firmware-linux-free \
     "linux-image-${kernel_arch}" "linux-headers-${kernel_arch}" \
     "systemd-boot-efi-${kernel_arch}-signed" shim-signed mokutil sbsigntool openssl \
-    iproute2 libnss-resolve libnss-myhostname openssh-server skopeo wireguard \
+    iproute2 libnss-resolve libnss-myhostname openssh-server skopeo wireguard tailscale \
     systemd systemd-sysv systemd-boot systemd-boot-efi systemd-resolved \
     systemd-timesyncd smartmontools ipmitool nvme-cli sysstat tcpdump lm-sensors xfsprogs libarchive13t64 libglib2.0-0t64 libgpgme11t64 dracut kmod podman sudo \
     "zfs-dkms/${DEBIAN_RELEASE}-backports" "zfsutils-linux/${DEBIAN_RELEASE}-backports" \
