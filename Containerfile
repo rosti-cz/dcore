@@ -78,6 +78,8 @@ RUN --mount=type=bind,source=shared/bootc-rootfs.sh,target=/bootc-rootfs.sh \
     mkdir -p /var/lib && ln -s /usr/lib/sysimage/dpkg /var/lib/dpkg && \
     find /run /tmp -mindepth 1 -maxdepth 1 ! -path /run/secrets ! -path /run/.containerenv -exec rm -rf -- {} +
 RUN --mount=type=tmpfs,target=/run --mount=type=tmpfs,target=/tmp /usr/libexec/dcore/verify-image
+# Build containers mount their own /etc/hosts during RUN. Ship the VM defaults last.
+COPY --chmod=0644 shared/hosts /etc/hosts
 ENV PATH="/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 STOPSIGNAL SIGRTMIN+3
 CMD ["/sbin/init"]

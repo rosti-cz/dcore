@@ -30,6 +30,9 @@ podman image inspect "$source_image" > "$work/source.json"
 # Mount a fresh writable container; copy-up keeps the source image untouched.
 container=$(podman create --entrypoint /bin/true "$source_image")
 rootfs=$(podman mount "$container")
+# Check the image directly since podman run supplies its own /etc/hosts.
+cmp "$script_dir/../shared/hosts" "$rootfs/etc/hosts"
+[[ $(stat -c %a "$rootfs/etc/hosts") == 644 ]]
 python3 "$script_dir/chunk-components.py" "$rootfs"
 podman run --rm --network=none --security-opt label=disable \
     -v "$rootfs:/chunkah:ro" -v "$work:/out:rw" \
