@@ -9,8 +9,8 @@ mapfile -t netplan_packages < <(
 )
 if [[ ${#netplan_packages[@]} -gt 0 ]]; then
     apt-get purge -y -- "${netplan_packages[@]}"
-    dpkg-query -W -f='${binary:Package}\t${Version}\n' > /usr/share/dcore/packages.tsv
 fi
+dpkg-query -W -f='${binary:Package}\t${Version}\n' > /usr/share/dcore/packages.tsv
 # Preserve the packaged utility for read commands; install/update maintain shim.
 if [[ ! -f /usr/libexec/dcore/bootctl.real ]]; then
     mv /usr/bin/bootctl /usr/libexec/dcore/bootctl.real

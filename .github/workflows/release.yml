@@ -83,6 +83,7 @@ jobs:
           echo "VERSIONED_IMAGE=$VERSIONED_IMAGE" >> "$GITHUB_ENV"
           sudo podman build --pull=always --squash --format=oci \
             --secret "id=secureboot_key,src=$RUNNER_TEMP/dcore-secureboot.key" \
+            --build-arg "RCLONE_REFRESH=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
             --build-arg "DEBIAN_RELEASE=$DEBIAN_RELEASE" \
             --build-arg "BOOTC_REF=$BOOTC_REF" \
             --build-arg "INCUS_CHANNEL=$INCUS_CHANNEL" \
@@ -93,6 +94,15 @@ jobs:
       - name: Remove signing secret from runner
         if: always()
         run: rm -f "$RUNNER_TEMP/dcore-secureboot.key"
+      - name: Scan Debian packages and application dependencies
+        run: scripts/scan-image.sh "$VERSIONED_IMAGE" "$RUNNER_TEMP/dcore-scan"
+      - name: Upload Trivy report
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-${{ matrix.release }}
+          path: ${{ runner.temp }}/dcore-scan/
+          if-no-files-found: error
+          retention-days: 14
       - name: Publish versioned OCI image
         env:
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}

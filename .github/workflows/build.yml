@@ -34,6 +34,8 @@ jobs:
             "docker.io/library/debian:$release" bash /source/tests/test-package-selection.sh
       - name: Test Debian chunk component ownership
         run: sudo python3 tests/test-chunk-components.py
+      - name: Test Trivy package coverage and reporting
+        run: python3 tests/test-scan.py
       - name: Test installer filesystem selection and disk safeguards
         run: |
           sudo modprobe loop
@@ -118,6 +120,7 @@ jobs:
             SIGNING_ARGS=(--secret "id=secureboot_key,src=$RUNNER_TEMP/dcore-secureboot.key")
           fi
           sudo podman build --pull=always --squash --format=oci "${SIGNING_ARGS[@]}" \
+            --build-arg "RCLONE_REFRESH=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
             --build-arg "DEBIAN_RELEASE=$DEBIAN_RELEASE" \
             --build-arg "BOOTC_REF=$BOOTC_REF" \
             --build-arg "INCUS_CHANNEL=$INCUS_CHANNEL" \
@@ -128,6 +131,15 @@ jobs:
       - name: Remove signing secret from runner
         if: always()
         run: rm -f "$RUNNER_TEMP/dcore-secureboot.key"
+      - name: Scan Debian packages and application dependencies
+        run: scripts/scan-image.sh "$IMAGE:$DEBIAN_RELEASE" "$RUNNER_TEMP/dcore-scan"
+      - name: Upload Trivy report
+        uses: actions/upload-artifact@v7
+        with:
+          name: trivy-${{ matrix.release }}
+          path: ${{ runner.temp }}/dcore-scan/
+          if-no-files-found: error
+          retention-days: 14
       - name: Test user, Homebrew and shell environment
         run: |
           sudo podman run --rm --network=none --security-opt label=disable \

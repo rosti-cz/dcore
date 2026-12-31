@@ -55,6 +55,11 @@ RUN --mount=type=tmpfs,target=/tmp --mount=type=tmpfs,target=/boot \
     --mount=type=bind,source=scripts/install-system.sh,target=/install-system.sh \
     --mount=type=bind,source=scripts/install-homebrew.sh,target=/install-homebrew.sh \
     /install-system.sh && /install-homebrew.sh
+# Recheck upstream on every CI run, even when the OS build is cached.
+ARG RCLONE_REFRESH
+RUN --mount=type=tmpfs,target=/tmp \
+    --mount=type=bind,source=scripts/install-rclone.sh,target=/install-rclone.sh \
+    /install-rclone.sh
 COPY scripts/block_install /usr/libexec/dcore/install/block_install
 COPY scripts/lib/ /usr/libexec/dcore/install/lib/
 COPY scripts/iso/host-backend.py scripts/iso/checks.py /usr/libexec/dcore/installer/

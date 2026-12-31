@@ -66,7 +66,10 @@ done
 systemd-analyze verify --man=no tailscaled.service
 command -v tailscaled > /dev/null
 tailscale version
-for tool in ip networkctl hostnamectl just djust tpm2 systemd-cryptenroll cryptsetup fish fastfetch fzf locale localectl update-locale timedatectl smartctl smartd htop vim nmap git tmux wget curl jq unzip iotop ncdu parted rsync http batcat rg tracepath duf docker rclone incus zfs btrfs growpart sgdisk resize2fs xfs_growfs sfdisk partx findmnt unshare distrobox distrobox-create newuidmap newgidmap slirp4netns fuse-overlayfs pasta ovs-vsctl ovs-vswitchd brew bootc; do
+test ! -e /usr/bin/batcat
+rclone_version=$(dpkg-query -W -f='${Version}' rclone)
+rclone version | grep -Fx "rclone v$rclone_version"
+for tool in ip networkctl hostnamectl just djust tpm2 systemd-cryptenroll cryptsetup fish fastfetch fzf locale localectl update-locale timedatectl smartctl smartd htop vim nmap git tmux wget curl jq unzip iotop ncdu parted rsync http rg tracepath duf docker rclone incus zfs btrfs growpart sgdisk resize2fs xfs_growfs sfdisk partx findmnt unshare distrobox distrobox-create newuidmap newgidmap slirp4netns fuse-overlayfs pasta ovs-vsctl ovs-vswitchd brew bootc; do
     command -v "$tool" > /dev/null
 done
 test -x /usr/libexec/incus/incus-agent

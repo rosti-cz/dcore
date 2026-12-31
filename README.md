@@ -55,7 +55,9 @@ and the requested CLI tools. Run backup tools such as Restic and Rustic in
 Docker or Podman containers.
 Podman supplies bootc's required container runtime; sudo is included for administration.
 Release downloads are checked against upstream SHA-256 checksums.
-`bat` and `ripgrep` provide Debian's `batcat` and `rg` commands.
+Each CI build installs the latest stable rclone package from upstream after
+verifying the signed SHA-256 checksums. The image records its version in
+`/usr/share/dcore/packages.tsv`.
 
 ## Features
 
@@ -86,7 +88,7 @@ Release downloads are checked against upstream SHA-256 checksums.
 - Networking and APIs: nmap, wget, curl, HTTPie (`http`/`https`),
   iputils-tracepath (`tracepath`), tcpdump, nftables (`nft`), rsync, rclone,
   WireGuard and Tailscale. The nftables service is disabled by default.
-- Development and files: git, jq, unzip, bat (`batcat`), ripgrep (`rg`),
+- Development and files: git, jq, unzip, ripgrep (`rg`),
   bzip2, zstd, build-essential.
 - Containers: Incus (Zabbly stable), Incus guest-agent integration (Debian), Docker (`docker.io` and `docker-cli`),
   Docker Compose (`docker compose`), Podman, Distrobox, skopeo.
@@ -403,6 +405,17 @@ tags are not backfilled automatically. Release disk images and the offline ISO
 continue to use the regular image and track the regular update stream.
 Chunked publishing runs in separate jobs after normal publishing, so failures
 in the experiment do not block the original images or release artifacts.
+
+Before publishing, CI runs Trivy on a disposable export of each regular image.
+It moves the dpkg database to `/var/lib/dpkg` in the export so Trivy can match
+files to Debian packages. The published image keeps its bootc layout. The
+chunked job verifies that repacking preserves the filesystem.
+
+Each build and release run includes a scan summary and a `trivy-<release>`
+artifact with the full JSON report, vulnerability database metadata and summary
+for 14 days. The summary counts each advisory once per package type, name and
+installed version. Findings are informational. A scanner error or a Debian
+inventory mismatch fails the job before publication.
 
 The variants use [chunkah](https://github.com/coreos/chunkah) to repack the same
 filesystem into up to 128 reusable OCI layers. Debian package file lists supply

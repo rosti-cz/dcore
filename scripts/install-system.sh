@@ -74,8 +74,8 @@ apt-get install -y --no-install-recommends \
     systemd-timesyncd smartmontools ipmitool nvme-cli sysstat tcpdump lm-sensors xfsprogs libarchive13t64 libglib2.0-0t64 libgpgme11t64 dracut kmod podman sudo \
     "zfs-dkms/${DEBIAN_RELEASE}-backports" "zfsutils-linux/${DEBIAN_RELEASE}-backports" \
     "zfs-zed/${DEBIAN_RELEASE}-backports" "zfs-dracut/${DEBIAN_RELEASE}-backports" incus incus-agent \
-    fish fastfetch fzf locales locales-all tzdata htop vim nmap git tmux wget curl jq unzip iotop ncdu rsync httpie bat \
-    ripgrep iputils-tracepath duf docker.io docker-cli docker-compose rclone \
+    fish fastfetch fzf locales locales-all tzdata htop vim nmap git tmux wget curl jq unzip iotop ncdu rsync httpie \
+    ripgrep iputils-tracepath duf docker.io docker-cli docker-compose \
     bzip2 zstd
 mapfile -t kernels < <(find /usr/lib/modules -mindepth 1 -maxdepth 1 -type d -printf '%f\n')
 [[ ${#kernels[@]} == 1 ]]
@@ -87,7 +87,6 @@ depmod -a "$kernel"
 install -m 0644 "/boot/vmlinuz-${kernel}" "/usr/lib/modules/${kernel}/vmlinuz"
 # Record provenance before the immutable rootfs conversion clears /var.
 install -d /usr/share/dcore
-dpkg-query -W -f='${binary:Package}\t${Version}\n' > /usr/share/dcore/packages.tsv
 apt-cache policy incus > /usr/share/dcore/incus-origin.txt
 apt-get clean
 # DKMS's temporary build key must not survive in any container layer.
